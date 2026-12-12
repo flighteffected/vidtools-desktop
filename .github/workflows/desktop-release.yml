@@ -22,12 +22,11 @@ jobs:
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag must match electron/package.json version' }
           $visibility = gh repo view $env:GITHUB_REPOSITORY --json visibility --jq .visibility
           if ($visibility -ne 'PUBLIC') { throw 'Automatic updates require a public releases repository' }
-      - name: Install isolated packaging tools
-        run: npm install --prefix "$env:RUNNER_TEMP/desktop-tools" --no-save @electron/packager@20.3.1 electron-winstaller@5.4.4
+      - name: Install packaging tools
+        run: npm install --no-save @electron/packager@20.3.1 electron-winstaller@5.4.4
       - name: Package installer and update files
         shell: pwsh
         run: |
-          $env:NODE_PATH = "$env:RUNNER_TEMP/desktop-tools/node_modules"
           $env:DESKTOP_RELEASE_OUT = "$env:RUNNER_TEMP/desktop-release"
           node electron/release-windows.cjs
       - name: Publish desktop release
