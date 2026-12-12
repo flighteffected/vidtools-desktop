@@ -2,7 +2,6 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const os = require("node:os");
-const packager = require("@electron/packager");
 const { createWindowsInstaller } = require("electron-winstaller");
 
 async function release() {
@@ -16,6 +15,11 @@ async function release() {
     await fs.copyFile(path.join(__dirname, file), path.join(stage, file));
   }
   await fs.writeFile(path.join(stage, "release-config.json"), JSON.stringify({ repository }));
+  // @electron/packager is an ES module: load it with import(), which also needs the
+  // packages to live in this repository's own node_modules (see the release workflow).
+  const packagerModule = await import("@electron/packager");
+  const packager = packagerModule.packager ?? packagerModule.default;
+  if (typeof packager !== "function") throw new Error("Unexpected @electron/packager export shape.");
   const [appDirectory] = await packager({
     dir: stage, name: "vidtools.co", platform: "win32", arch: "x64",
     electronVersion: "45.7.0", out: path.join(temporary, "packed"),
