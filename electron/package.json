@@ -1,0 +1,7 @@
+{
+  "name": "vidtools.co",
+  "productName": "vidtools.co",
+  "version": "1.5.0",
+  "description": "vidtools.co desktop app - opens the live vidtools.co site and updates itself whenever the site is published.",
+  "main": "main.cjs"
+}
